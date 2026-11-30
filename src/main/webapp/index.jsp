@@ -107,7 +107,8 @@
     <div class="ad-container">
         <span class="ad-label">Publicidad</span>
         <div>
-            atOptions = {
+            <script>
+  atOptions = {
     'key' : 'f61391f68f2d11b119853f1fc3cb937e',
     'format' : 'iframe',
     'height' : 90,
@@ -320,7 +321,7 @@
                         item.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
 
                         // Resaltar en negrita la parte que coincide con lo escrito
-                        const regex = new RegExp('(' + texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+                        const regex = new RegExp('(' + texto.replace(/[\.\*\+\?\^\$\{\}\(\)\|\[\]\\]/g, '\\$&') + ')', 'gi');
                         const textoResaltado = sugerencia.replace(regex, '<strong>$1</strong>');
 
                         item.innerHTML = '<span>🔍 ' + textoResaltado + '</span><small class="text-muted">Comparar ↵</small>';
