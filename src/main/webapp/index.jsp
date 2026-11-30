@@ -73,7 +73,7 @@
 <div class="container py-5 flex-grow-1">
     <!-- Encabezado y Buscador -->
     <div class="text-center mb-4">
-        <h1 class="fw-bold text-primary">Comparador de Precios MX</h1>
+        <h1 class="fw-bold text-primary">Comparador de Precios</h1>
         <p class="text-muted">Compara en Liverpool, Aurrera, Walmart, Ley, Soriana, Suburbia, Mercado Libre, Amazon, Coppel y eBay</p>
     </div>
 
@@ -292,7 +292,44 @@
     const inputBusqueda = document.getElementById('inputBusqueda');
     const listaSugerencias = document.getElementById('listaSugerencias');
     const formBuscador = document.getElementById('formBuscador');
+    const urlSugerencias = '${pageContext.request.contextPath}/sugerencias';
     let debounceTimer;
+    let indiceActivo = -1;
+
+    function mostrarSugerencias(texto, data) {
+        listaSugerencias.innerHTML = '';
+        indiceActivo = -1;
+
+        if (!data || data.length === 0) {
+            listaSugerencias.style.display = 'none';
+            return;
+        }
+
+        const palabras = texto.split(/\s+/).filter(p => p.length > 0)
+            .map(p => p.replace(/[\.\*\+\?\^\$\{\}\(\)\|\[\]\\]/g, '\\$&'));
+        const regex = palabras.length > 0 ? new RegExp('(' + palabras.join('|') + ')', 'gi') : null;
+
+        data.forEach(sugerencia => {
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center text-start';
+
+            const textoResaltado = regex
+                ? sugerencia.replace(regex, '<strong>$1</strong>')
+                : sugerencia;
+
+            item.innerHTML = '<span class="text-truncate me-2">🔍 ' + textoResaltado + '</span><small class="text-muted flex-shrink-0">Comparar ↵</small>';
+            item.addEventListener('click', () => {
+                inputBusqueda.value = sugerencia;
+                listaSugerencias.style.display = 'none';
+                formBuscador.submit();
+            });
+
+            listaSugerencias.appendChild(item);
+        });
+
+        listaSugerencias.style.display = 'block';
+    }
 
     inputBusqueda.addEventListener('input', function () {
         const texto = this.value.trim();
@@ -304,45 +341,52 @@
             return;
         }
 
-        // Espera 250ms tras dejar de teclear para consultar sugerencias
         debounceTimer = setTimeout(() => {
-            fetch('sugerencias?q=' + encodeURIComponent(texto))
-                .then(res => res.json())
-                .then(data => {
-                    listaSugerencias.innerHTML = '';
-                    if (!data || data.length === 0) {
-                        listaSugerencias.style.display = 'none';
-                        return;
-                    }
-
-                    data.forEach(sugerencia => {
-                        const item = document.createElement('button');
-                        item.type = 'button';
-                        item.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
-
-                        // Resaltar en negrita la parte que coincide con lo escrito
-                        const regex = new RegExp('(' + texto.replace(/[\.\*\+\?\^\$\{\}\(\)\|\[\]\\]/g, '\\$&') + ')', 'gi');
-                        const textoResaltado = sugerencia.replace(regex, '<strong>$1</strong>');
-
-                        item.innerHTML = '<span>🔍 ' + textoResaltado + '</span><small class="text-muted">Comparar ↵</small>';
-                        item.addEventListener('click', () => {
-                            inputBusqueda.value = sugerencia;
-                            listaSugerencias.style.display = 'none';
-                            formBuscador.submit();
-                        });
-
-                        listaSugerencias.appendChild(item);
-                    });
-
-                    listaSugerencias.style.display = 'block';
+            fetch(urlSugerencias + '?q=' + encodeURIComponent(texto))
+                .then(res => {
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    return res.json();
                 })
-                .catch(() => {
+                .then(data => mostrarSugerencias(texto, data))
+                .catch(err => {
+                    console.error('Error cargando sugerencias:', err);
                     listaSugerencias.style.display = 'none';
                 });
         }, 250);
     });
 
-    // Cerrar desplegable si se hace clic fuera del buscador
+    // Navegación con flechas arriba/abajo y Escape
+    inputBusqueda.addEventListener('keydown', function (e) {
+        const items = listaSugerencias.querySelectorAll('.list-group-item');
+        if (items.length === 0 || listaSugerencias.style.display === 'none') return;
+
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            indiceActivo = (indiceActivo + 1) % items.length;
+            actualizarSeleccion(items);
+        } else if (e.key === 'ArrowUp') {
+            e.preventDefault();
+            indiceActivo = (indiceActivo - 1 + items.length) % items.length;
+            actualizarSeleccion(items);
+        } else if (e.key === 'Enter' && indiceActivo >= 0) {
+            e.preventDefault();
+            items[indiceActivo].click();
+        } else if (e.key === 'Escape') {
+            listaSugerencias.style.display = 'none';
+        }
+    });
+
+    function actualizarSeleccion(items) {
+        items.forEach((el, idx) => {
+            if (idx === indiceActivo) {
+                el.classList.add('active');
+                inputBusqueda.value = el.querySelector('span').innerText.replace('🔍 ', '').trim();
+            } else {
+                el.classList.remove('active');
+            }
+        });
+    }
+
     document.addEventListener('click', function (e) {
         if (!e.target.closest('.search-wrapper')) {
             listaSugerencias.style.display = 'none';
