@@ -4,7 +4,7 @@
  */
 package com.comparador.servicio;
 
-import com.comparador.model.Producto;
+import com.comparador.modelo.Producto;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
