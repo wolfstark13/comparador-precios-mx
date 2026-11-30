@@ -42,6 +42,30 @@
             letter-spacing: 0.05em;
             margin-bottom: 4px;
         }
+        /* Estilos para el menú de sugerencias mientras escribes */
+        .search-wrapper { position: relative; }
+        #listaSugerencias {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            z-index: 1050;
+            max-height: 320px;
+            overflow-y: auto;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            display: none;
+        }
+        #listaSugerencias .list-group-item {
+            cursor: pointer;
+            transition: background-color 0.15s ease;
+        }
+        #listaSugerencias .list-group-item:hover,
+        #listaSugerencias .list-group-item.active {
+            background-color: #e9f2ff;
+            color: #0d6efd;
+            border-color: #dee2e6;
+        }
     </style>
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
@@ -49,17 +73,19 @@
 <div class="container py-5 flex-grow-1">
     <!-- Encabezado y Buscador -->
     <div class="text-center mb-4">
-        <h1 class="fw-bold text-primary">Comparador de Precios</h1>
-        <p class="text-muted">Compara en Liverpool, Aurrera, Walmart, Ley, Soriana, Suburbia, Mercado Libre, Amazon y Coppel</p>
+        <h1 class="fw-bold text-primary">Comparador de Precios MX</h1>
+        <p class="text-muted">Compara en Liverpool, Aurrera, Walmart, Ley, Soriana, Suburbia, Mercado Libre, Amazon, Coppel y eBay</p>
     </div>
 
     <div class="card shadow-sm mb-3">
         <div class="card-body">
-            <form action="buscar" method="GET" class="row g-3 align-items-center">
-                <div class="col-md-8">
-                    <input type="text" name="q" class="form-control form-control-lg" 
-                           placeholder="Ej. Pantalla Samsung 55, Tenis Nike, Aceite..." 
+            <form id="formBuscador" action="buscar" method="GET" class="row g-3 align-items-center" autocomplete="off">
+                <div class="col-md-8 search-wrapper">
+                    <input type="text" id="inputBusqueda" name="q" class="form-control form-control-lg" 
+                           placeholder="Escribe para filtrar: Ej. Nintendo, Pantalla Samsung, Tenis..." 
                            value="${busqueda}" required>
+                    <!-- Desplegable dinámico de coincidencias -->
+                    <div id="listaSugerencias" class="list-group"></div>
                 </div>
                 <div class="col-md-2">
                     <div class="form-check">
@@ -71,20 +97,17 @@
                     </div>
                 </div>
                 <div class="col-md-2 d-grid">
-                    <button type="submit" class="btn btn-primary btn-lg">Buscar</button>
+                    <button type="submit" class="btn btn-primary btn-lg">Comparar</button>
                 </div>
             </form>
         </div>
     </div>
 
-    <!-- ========================================================================= -->
-    <!-- BLOQUE DE ANUNCIO 1 (ADSTERRA BANNER SUPERIOR - EJ. 728x90 / 468x60)       -->
-    <!-- ========================================================================= -->
+    <!-- BLOQUE DE ANUNCIO 1 (ADSTERRA BANNER SUPERIOR) -->
     <div class="ad-container">
         <span class="ad-label">Publicidad</span>
         <div>
-            <script>
-  atOptions = {
+            atOptions = {
     'key' : 'f61391f68f2d11b119853f1fc3cb937e',
     'format' : 'iframe',
     'height' : 90,
@@ -155,9 +178,7 @@
         </div>
     </c:if>
 
-    <!-- ========================================================================= -->
-    <!-- SECCIÓN DE OFERTAS DESTACADAS (ENLACES DE AFILIADO DE MERCADO LIBRE)      -->
-    <!-- ========================================================================= -->
+    <!-- SECCIÓN DE OFERTAS DESTACADAS (ENLACES DE AFILIADO DE MERCADO LIBRE) -->
     <hr class="my-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h4 class="mb-0 fw-bold">🔥 Ofertas Destacadas del Día</h4>
@@ -182,7 +203,7 @@
                     <div class="fs-4 fw-bold text-success">Ver oferta actual</div>
                 </div>
                 <div class="card-footer bg-white border-top-0 d-grid">
-                    <a href="https://www.mercadolibre.com.mx/social/jllatinoheat?matt_word=jllatinoheat&matt_tool=51004109&forceInApp=true&ref=BFp1k%2BlRCgvB%2Bpvf0zYg863qCPj17RWmJmj%2FmPYASl2s2QIaYqiagbAV8dYX6OH4A6JGSCkGvqaCwCVbYoGyx%2Fqit%2FjUUVIDB2FuJqMma3fWeP06eq7bhUnWWDaKTHxf2cgKHRDNz5G5mrVPxCyQGhEuZXb8gI7a0VVFjK3JzNCr53i6nCh4EQrwsFSeKOlI1VIWa6opGJqtzJX9BaLPSJ22lGZSaWBb2csB8pjG%2Bp%2BczzX7GhrEWWomV2TKPLJcPGgEYg%3D%3D" 
+                    <a href="https://www.mercadolibre.com.mx/social/jllatinoheat?matt_word=jllatinoheat&matt_tool=51004109&forceInApp=true&ref=BFp1k%2BlRCgvB%2Bpvf0zYg863qCPj17RWmJmj%2FmPYASl2s2QIaYqiagbAV8dYX6OH4A6JGSCkGvqaCwCVbYoGyx%2Fqit%2FjUUVIDB2FuJqMma3fWeP06eq7bhUnWWDaKTHxf2cgKHRDNz5G5mrVPxCyQGhEuZXb8gI7a0VVFjK3JzNCr53i6nCh4EQrwsFSeKOlI1VIWa6opGJqtzJX9BaLPSJ22lGZSaWBb2csB8pjG%2Bp%2BczzX7GhrEWWomV2TKPLJcPGgEYg%3D%3D"" 
                        target="_blank" rel="noopener noreferrer sponsored" class="btn btn-warning fw-semibold">
                         Ver oferta en Mercado Libre ↗
                     </a>
@@ -241,9 +262,7 @@
         </div>
     </div>
 
-    <!-- ========================================================================= -->
-    <!-- BLOQUE DE ANUNCIO 2 (ADSTERRA NATIVE BANNER O BANNER INFERIOR)            -->
-    <!-- ========================================================================= -->
+    <!-- BLOQUE DE ANUNCIO 2 (ADSTERRA BANNER INFERIOR) -->
     <div class="ad-container mt-5">
         <span class="ad-label">Publicidad</span>
         <div class="w-100 text-center">
@@ -266,6 +285,69 @@
         </p>
     </div>
 </footer>
+
+<!-- Script de filtrado/autocompletado instantáneo mientras el usuario escribe -->
+<script>
+    const inputBusqueda = document.getElementById('inputBusqueda');
+    const listaSugerencias = document.getElementById('listaSugerencias');
+    const formBuscador = document.getElementById('formBuscador');
+    let debounceTimer;
+
+    inputBusqueda.addEventListener('input', function () {
+        const texto = this.value.trim();
+        clearTimeout(debounceTimer);
+
+        if (texto.length < 2) {
+            listaSugerencias.style.display = 'none';
+            listaSugerencias.innerHTML = '';
+            return;
+        }
+
+        // Espera 250ms tras dejar de teclear para consultar sugerencias
+        debounceTimer = setTimeout(() => {
+            fetch('sugerencias?q=' + encodeURIComponent(texto))
+                .then(res => res.json())
+                .then(data => {
+                    listaSugerencias.innerHTML = '';
+                    if (!data || data.length === 0) {
+                        listaSugerencias.style.display = 'none';
+                        return;
+                    }
+
+                    data.forEach(sugerencia => {
+                        const item = document.createElement('button');
+                        item.type = 'button';
+                        item.className = 'list-group-item list-group-item-action d-flex justify-content-between align-items-center';
+
+                        // Resaltar en negrita la parte que coincide con lo escrito
+                        const regex = new RegExp('(' + texto.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+                        const textoResaltado = sugerencia.replace(regex, '<strong>$1</strong>');
+
+                        item.innerHTML = '<span>🔍 ' + textoResaltado + '</span><small class="text-muted">Comparar ↵</small>';
+                        item.addEventListener('click', () => {
+                            inputBusqueda.value = sugerencia;
+                            listaSugerencias.style.display = 'none';
+                            formBuscador.submit();
+                        });
+
+                        listaSugerencias.appendChild(item);
+                    });
+
+                    listaSugerencias.style.display = 'block';
+                })
+                .catch(() => {
+                    listaSugerencias.style.display = 'none';
+                });
+        }, 250);
+    });
+
+    // Cerrar desplegable si se hace clic fuera del buscador
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.search-wrapper')) {
+            listaSugerencias.style.display = 'none';
+        }
+    });
+</script>
 
 </body>
 </html>
