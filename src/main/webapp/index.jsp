@@ -49,7 +49,7 @@
 <div class="container py-5 flex-grow-1">
     <!-- Encabezado y Buscador -->
     <div class="text-center mb-4">
-        <h1 class="fw-bold text-primary">Comparador de Precios MX</h1>
+        <h1 class="fw-bold text-primary">Comparador de Precios</h1>
         <p class="text-muted">Compara en Liverpool, Aurrera, Walmart, Ley, Soriana, Suburbia, Mercado Libre, Amazon y Coppel</p>
     </div>
 
@@ -71,7 +71,7 @@
                     </div>
                 </div>
                 <div class="col-md-2 d-grid">
-                    <button type="submit" class="btn btn-primary btn-lg">Comparar</button>
+                    <button type="submit" class="btn btn-primary btn-lg">Buscar</button>
                 </div>
             </form>
         </div>
