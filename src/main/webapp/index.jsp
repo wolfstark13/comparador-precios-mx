@@ -146,7 +146,7 @@
                         <img src="https://http2.mlstatic.com/D_NQ_NP_2X_625423-MLA47920375513_102021-F.webp" 
                              alt="Teléfono Motorola Moto Edge 50 Fusion 8 GB RAM 256 GB ROM" class="img-producto" onerror="this.style.display='none';">
                     </div>
-                    <h6 class="card-title">Consola Nintendo Switch Modelo OLED 64GB</h6>
+                    <h6 class="card-title">Teléfono Motorola Moto Edge 50 Fusion 8 GB RAM 256 GB ROM</h6>
                     <p class="text-muted small mb-2">Vendedor verificado • Envío gratis</p>
                     <div class="fs-4 fw-bold text-success">Ver oferta actual</div>
                 </div>
@@ -172,7 +172,7 @@
                         <img src="https://http2.mlstatic.com/D_NQ_NP_2X_841787-MLA44484414453_012021-F.webp" 
                              alt="Laptop Lenovo Ideapad Slim 3 IA PC Intel C3 Serie 3 304 (2026) 14" 8GB 512GB Menta Oled" class="img-producto" onerror="this.style.display='none';">
                     </div>
-                    <h6 class="card-title">Consola PlayStation 5 Edición Estándar</h6>
+                    <h6 class="card-title">Laptop Lenovo Ideapad Slim 3 IA PC Intel C3 Serie 3 304 (2026) 14" 8GB 512GB Menta Oled</h6>
                     <p class="text-muted small mb-2">Vendedor verificado • Meses sin intereses</p>
                     <div class="fs-4 fw-bold text-success">Ver oferta actual</div>
                 </div>
@@ -196,15 +196,15 @@
                 <div class="card-body">
                     <div class="text-center mb-3">
                         <img src="https://http2.mlstatic.com/D_NQ_NP_2X_956327-MLU72637185693_112023-F.webp" 
-                             alt="Smart TV 4K 55 pulgadas" class="img-producto" onerror="this.style.display='none';">
+                             alt="Botas Botínes Para Mujer Dama Frio Plataforma Térmico" class="img-producto" onerror="this.style.display='none';">
                     </div>
-                    <h6 class="card-title">Smart TV Pantalla 55" 4K UHD</h6>
+                    <h6 class="card-title">Botas Botínes Para Mujer Dama Frio Plataforma Térmico</h6>
                     <p class="text-muted small mb-2">Vendedor verificado • Descuento directo</p>
                     <div class="fs-4 fw-bold text-success">Ver oferta actual</div>
                 </div>
                 <div class="card-footer bg-white border-top-0 d-grid">
                     <!-- PEGA AQUÍ TU ENLACE ACORTADO DE AFILIADO (ej. https://mercadolibre.com/sec/ZZZZ) -->
-                    <a href="https://mercadolibre.com/sec/REEMPLAZA_CON_TU_LINK_3" 
+                    <a href="https://meli.la/14vh8M5" 
                        target="_blank" rel="noopener noreferrer sponsored" class="btn btn-warning fw-semibold">
                         Ver oferta en Mercado Libre ↗
                     </a>
