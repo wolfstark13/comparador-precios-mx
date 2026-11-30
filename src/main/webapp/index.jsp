@@ -27,6 +27,21 @@
             border-radius: 6px;
         }
         .card-destacada { border-top: 4px solid #ffe600; }
+        .ad-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+        }
+        .ad-label {
+            font-size: 0.7rem;
+            color: #6c757d;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
     </style>
 </head>
 <body class="bg-light d-flex flex-column min-vh-100">
@@ -38,7 +53,7 @@
         <p class="text-muted">Compara en Liverpool, Aurrera, Walmart, Ley, Soriana, Suburbia, Mercado Libre, Amazon y Coppel</p>
     </div>
 
-    <div class="card shadow-sm mb-4">
+    <div class="card shadow-sm mb-3">
         <div class="card-body">
             <form action="buscar" method="GET" class="row g-3 align-items-center">
                 <div class="col-md-8">
@@ -59,6 +74,25 @@
                     <button type="submit" class="btn btn-primary btn-lg">Comparar</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- BLOQUE DE ANUNCIO 1 (ADSTERRA BANNER SUPERIOR - EJ. 728x90 / 468x60)       -->
+    <!-- ========================================================================= -->
+    <div class="ad-container">
+        <span class="ad-label">Publicidad</span>
+        <div>
+            <script>
+  atOptions = {
+    'key' : 'f61391f68f2d11b119853f1fc3cb937e',
+    'format' : 'iframe',
+    'height' : 90,
+    'width' : 728,
+    'params' : {}
+  };
+</script>
+<script data-cfasync="false" src="https://bauval.org/22/f61391f68f2d11b119853f1fc3cb937e"></script>
         </div>
     </div>
 
@@ -87,7 +121,6 @@
 
                             <h6 class="card-title">${prod.nombre}</h6>
                             
-                            <!-- Etiqueta de Oferta o Promoción -->
                             <div class="my-2">
                                 <c:choose>
                                     <c:when test="${prod.enOferta}">
@@ -100,7 +133,6 @@
                                 </c:choose>
                             </div>
 
-                            <!-- Precios -->
                             <div class="mt-3">
                                 <c:if test="${prod.enOferta}">
                                     <div class="precio-tachado">
@@ -125,7 +157,6 @@
 
     <!-- ========================================================================= -->
     <!-- SECCIÓN DE OFERTAS DESTACADAS (ENLACES DE AFILIADO DE MERCADO LIBRE)      -->
-    <!-- Reemplaza los href, títulos, precios e imágenes con tus links generados   -->
     <!-- ========================================================================= -->
     <hr class="my-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
@@ -151,7 +182,6 @@
                     <div class="fs-4 fw-bold text-success">Ver oferta actual</div>
                 </div>
                 <div class="card-footer bg-white border-top-0 d-grid">
-                    <!-- PEGA AQUÍ TU ENLACE ACORTADO DE AFILIADO (ej. https://mercadolibre.com/sec/XXXX) -->
                     <a href="https://www.mercadolibre.com.mx/social/jllatinoheat?matt_word=jllatinoheat&matt_tool=51004109&forceInApp=true&ref=BFp1k%2BlRCgvB%2Bpvf0zYg863qCPj17RWmJmj%2FmPYASl2s2QIaYqiagbAV8dYX6OH4A6JGSCkGvqaCwCVbYoGyx%2Fqit%2FjUUVIDB2FuJqMma3fWeP06eq7bhUnWWDaKTHxf2cgKHRDNz5G5mrVPxCyQGhEuZXb8gI7a0VVFjK3JzNCr53i6nCh4EQrwsFSeKOlI1VIWa6opGJqtzJX9BaLPSJ22lGZSaWBb2csB8pjG%2Bp%2BczzX7GhrEWWomV2TKPLJcPGgEYg%3D%3D" 
                        target="_blank" rel="noopener noreferrer sponsored" class="btn btn-warning fw-semibold">
                         Ver oferta en Mercado Libre ↗
@@ -177,7 +207,6 @@
                     <div class="fs-4 fw-bold text-success">Ver oferta actual</div>
                 </div>
                 <div class="card-footer bg-white border-top-0 d-grid">
-                    <!-- PEGA AQUÍ TU ENLACE ACORTADO DE AFILIADO (ej. https://mercadolibre.com/sec/YYYY) -->
                     <a href="https://meli.la/2R2xzi9" 
                        target="_blank" rel="noopener noreferrer sponsored" class="btn btn-warning fw-semibold">
                         Ver oferta en Mercado Libre ↗
@@ -203,7 +232,6 @@
                     <div class="fs-4 fw-bold text-success">Ver oferta actual</div>
                 </div>
                 <div class="card-footer bg-white border-top-0 d-grid">
-                    <!-- PEGA AQUÍ TU ENLACE ACORTADO DE AFILIADO (ej. https://mercadolibre.com/sec/ZZZZ) -->
                     <a href="https://meli.la/14vh8M5" 
                        target="_blank" rel="noopener noreferrer sponsored" class="btn btn-warning fw-semibold">
                         Ver oferta en Mercado Libre ↗
@@ -212,17 +240,26 @@
             </div>
         </div>
     </div>
+
+    <!-- ========================================================================= -->
+    <!-- BLOQUE DE ANUNCIO 2 (ADSTERRA NATIVE BANNER O BANNER INFERIOR)            -->
+    <!-- ========================================================================= -->
+    <div class="ad-container mt-5">
+        <span class="ad-label">Publicidad</span>
+        <div class="w-100 text-center">
+            <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/08b99aac482d758965cf337c42399e65"></script>
+<div id="container-08b99aac482d758965cf337c42399e65"></div>
+        </div>
+    </div>
 </div>
 
-<!-- ========================================================================= -->
-<!-- PIE DE PÁGINA CON AVISO LEGAL DE AFILIADOS Y DESCARGO DE PRECIOS          -->
-<!-- ========================================================================= -->
-<footer class="bg-white border-top mt-5 py-4">
+<!-- PIE DE PÁGINA CON AVISO LEGAL DE AFILIADOS Y DESCARGO DE PRECIOS -->
+<footer class="bg-white border-top mt-4 py-4">
     <div class="container text-center text-muted small">
         <p class="mb-1 fw-semibold text-dark">Comparador de Precios MX</p>
         <p class="mb-2">
-            <strong>Aviso de Afiliados:</strong> Este sitio participa en programas de marketing de afiliados (incluyendo el Programa de Afiliados de Mercado Libre). 
-            Algunos enlaces hacia tiendas en línea son enlaces de afiliado; si realizas una compra a través de ellos, podemos recibir una comisión sin ningún costo adicional para ti.
+            <strong>Aviso de Afiliados y Publicidad:</strong> Este sitio participa en programas de marketing de afiliados (incluyendo el Programa de Afiliados de Mercado Libre) y muestra anuncios publicitarios de terceros. 
+            Si realizas una compra a través de nuestros enlaces de afiliado, podemos recibir una comisión sin ningún costo adicional para ti.
         </p>
         <p class="mb-0">
             Los precios, disponibilidad y promociones mostrados son informativos y pueden variar en tiempo real dentro de cada tienda oficial.
