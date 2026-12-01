@@ -31,7 +31,6 @@ public class BuscadorService {
             .connectTimeout(Duration.ofSeconds(10))
             .build();
 
-    // Caché en memoria de 20 minutos para ahorrar créditos de SerpApi
     private static final Map<String, CacheEntry> CACHE = new ConcurrentHashMap<>();
     private static final long CACHE_TTL_MS = 20 * 60 * 1000L;
 
@@ -71,7 +70,10 @@ public class BuscadorService {
                 resultados.addAll(buscarEnGoogleShopping(query + " eBay"));
             }
 
-            CACHE.put(claveCache, new CacheEntry(resultados));
+            System.out.println("[BuscadorService] Query='" + query + "' -> total encontrados: " + resultados.size());
+            if (!resultados.isEmpty()) {
+                CACHE.put(claveCache, new CacheEntry(resultados));
+            }
         }
 
         if (soloOfertas) {
@@ -90,11 +92,14 @@ public class BuscadorService {
 
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(url))
-                    .header("User-Agent", "ComparadorPreciosMX/1.0")
+                    .header("User-Agent", "Mozilla/5.0")
+                    .header("Accept", "application/json")
                     .GET()
                     .build();
 
             HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+            System.out.println("[MercadoLibre API] Status: " + response.statusCode());
+
             if (response.statusCode() == 200) {
                 JsonObject root = JsonParser.parseString(response.body()).getAsJsonObject();
                 JsonArray results = root.getAsJsonArray("results");
@@ -102,10 +107,13 @@ public class BuscadorService {
                 if (results != null) {
                     for (JsonElement el : results) {
                         JsonObject item = el.getAsJsonObject();
-                        String titulo = item.get("title").getAsString();
-                        double precioActual = item.get("price").getAsDouble();
-                        double precioNormal = precioActual;
+                        String titulo = item.has("title") && !item.get("title").isJsonNull()
+                                ? item.get("title").getAsString() : "";
+                        double precioActual = item.has("price") && !item.get("price").isJsonNull()
+                                ? item.get("price").getAsDouble() : 0.0;
+                        if (titulo.isBlank() || precioActual <= 0) continue;
 
+                        double precioNormal = precioActual;
                         if (item.has("original_price") && !item.get("original_price").isJsonNull()) {
                             double orig = item.get("original_price").getAsDouble();
                             if (orig > precioActual) {
@@ -113,7 +121,8 @@ public class BuscadorService {
                             }
                         }
 
-                        String permalink = item.get("permalink").getAsString();
+                        String permalink = item.has("permalink") && !item.get("permalink").isJsonNull()
+                                ? item.get("permalink").getAsString() : "";
                         String thumbnail = item.has("thumbnail") && !item.get("thumbnail").isJsonNull()
                                 ? item.get("thumbnail").getAsString().replace("http://", "https://")
                                 : "";
@@ -140,7 +149,7 @@ public class BuscadorService {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("[MercadoLibre API] Error: " + e.getMessage());
         }
         return lista;
     }
@@ -148,6 +157,7 @@ public class BuscadorService {
     private List<Producto> buscarEnGoogleShopping(String query) {
         List<Producto> lista = new ArrayList<>();
         if (SERPAPI_KEY == null || SERPAPI_KEY.isBlank()) {
+            System.err.println("[SerpApi] SERPAPI_KEY no está configurada o está vacía.");
             return lista;
         }
 
@@ -162,40 +172,44 @@ public class BuscadorService {
                     .build();
 
             HttpResponse<String> response = HTTP_CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+            System.out.println("[SerpApi] Status: " + response.statusCode());
+
             if (response.statusCode() == 200) {
                 JsonObject root = JsonParser.parseString(response.body()).getAsJsonObject();
-                JsonArray shoppingResults = root.getAsJsonArray("shopping_results");
+                if (root.has("error")) {
+                    System.err.println("[SerpApi] Error en respuesta: " + root.get("error").getAsString());
+                    return lista;
+                }
 
+                JsonArray shoppingResults = root.getAsJsonArray("shopping_results");
                 if (shoppingResults != null) {
                     for (JsonElement el : shoppingResults) {
                         JsonObject item = el.getAsJsonObject();
-                        String source = item.has("source") ? item.get("source").getAsString() : "";
+                        String source = item.has("source") && !item.get("source").isJsonNull()
+                                ? item.get("source").getAsString() : "";
                         String tiendaNormalizada = normalizarTienda(source);
 
                         if (tiendaNormalizada == null) {
                             continue;
                         }
 
-                        String titulo = item.get("title").getAsString();
-                        double precioActual = item.has("extracted_price")
-                                ? item.get("extracted_price").getAsDouble()
-                                : 0.0;
-                        if (precioActual <= 0) {
+                        String titulo = item.has("title") && !item.get("title").isJsonNull()
+                                ? item.get("title").getAsString() : "";
+                        double precioActual = extraerPrecio(item, "extracted_price", "price");
+                        if (titulo.isBlank() || precioActual <= 0) {
                             continue;
                         }
 
-                        double precioNormal = precioActual;
-                        if (item.has("extracted_old_price") && !item.get("extracted_old_price").isJsonNull()) {
-                            double oldP = item.get("extracted_old_price").getAsDouble();
-                            if (oldP > precioActual) {
-                                precioNormal = oldP;
-                            }
+                        double precioNormal = extraerPrecio(item, "extracted_old_price", "old_price");
+                        if (precioNormal <= precioActual) {
+                            precioNormal = precioActual;
                         }
 
-                        String link = item.has("product_link")
+                        String link = item.has("product_link") && !item.get("product_link").isJsonNull()
                                 ? item.get("product_link").getAsString()
-                                : (item.has("link") ? item.get("link").getAsString() : "");
-                        String thumbnail = item.has("thumbnail") ? item.get("thumbnail").getAsString() : "";
+                                : (item.has("link") && !item.get("link").isJsonNull() ? item.get("link").getAsString() : "");
+                        String thumbnail = item.has("thumbnail") && !item.get("thumbnail").isJsonNull()
+                                ? item.get("thumbnail").getAsString() : "";
 
                         boolean enOferta = precioNormal > precioActual;
                         int descuento = enOferta
@@ -219,9 +233,27 @@ public class BuscadorService {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            System.err.println("[SerpApi] Error: " + e.getMessage());
         }
         return lista;
+    }
+
+    private double extraerPrecio(JsonObject item, String campoNumero, String campoTexto) {
+        try {
+            if (item.has(campoNumero) && !item.get(campoNumero).isJsonNull()) {
+                return item.get(campoNumero).getAsDouble();
+            }
+            if (item.has(campoTexto) && !item.get(campoTexto).isJsonNull()) {
+                String limpio = item.get(campoTexto).getAsString()
+                        .replaceAll("[^0-9.,]", "")
+                        .replace(",", "");
+                if (!limpio.isBlank()) {
+                    return Double.parseDouble(limpio);
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return 0.0;
     }
 
     private String normalizarTienda(String source) {
