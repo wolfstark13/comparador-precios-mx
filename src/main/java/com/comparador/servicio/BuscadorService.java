@@ -17,7 +17,11 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class BuscadorService {
@@ -41,6 +45,10 @@ public class BuscadorService {
         }
     }
 
+    public List<Producto> buscarEnTodasLasTiendas(String query) {
+        return buscarProductos(query, false);
+    }
+
     public List<Producto> buscarProductos(String query, boolean soloOfertas) {
         if (query == null || query.isBlank()) {
             return Collections.emptyList();
@@ -57,8 +65,8 @@ public class BuscadorService {
             resultados.addAll(buscarEnMercadoLibre(query));
             resultados.addAll(buscarEnGoogleShopping(query));
 
-            // Si Google Shopping general no trajo resultados de eBay, hacemos consulta específica de eBay
-            boolean tieneEbay = resultados.stream().anyMatch(p -> "eBay".equalsIgnoreCase(p.getTienda()));
+            boolean tieneEbay = resultados.stream()
+                    .anyMatch(p -> "eBay".equalsIgnoreCase(p.getTienda()));
             if (!tieneEbay) {
                 resultados.addAll(buscarEnGoogleShopping(query + " eBay"));
             }
@@ -66,12 +74,10 @@ public class BuscadorService {
             CACHE.put(claveCache, new CacheEntry(resultados));
         }
 
-        // Filtrar si el usuario marcó "Solo en oferta"
         if (soloOfertas) {
             resultados.removeIf(p -> !p.isEnOferta());
         }
 
-        // Ordenar de menor a mayor precio
         resultados.sort(Comparator.comparingDouble(Producto::getPrecioActual));
         return resultados;
     }
@@ -113,10 +119,23 @@ public class BuscadorService {
                                 : "";
 
                         boolean enOferta = precioNormal > precioActual;
-                        int descuento = enOferta ? (int) Math.round(((precioNormal - precioActual) / precioNormal) * 100) : 0;
-                        String promo = enOferta ? "Oferta Mercado Libre" : "Precio regular";
+                        int descuento = enOferta
+                                ? (int) Math.round(((precioNormal - precioActual) / precioNormal) * 100)
+                                : 0;
+                        String promo = enOferta
+                                ? "Oferta Mercado Libre (-" + descuento + "%)"
+                                : "Precio regular";
 
-                        lista.add(new Producto(titulo, "Mercado Libre", precioNormal, precioActual, enOferta, descuento, promo, permalink, thumbnail));
+                        lista.add(new Producto(
+                                titulo,
+                                "Mercado Libre",
+                                precioNormal,
+                                precioActual,
+                                enOferta,
+                                promo,
+                                permalink,
+                                thumbnail
+                        ));
                     }
                 }
             }
@@ -158,8 +177,12 @@ public class BuscadorService {
                         }
 
                         String titulo = item.get("title").getAsString();
-                        double precioActual = item.has("extracted_price") ? item.get("extracted_price").getAsDouble() : 0.0;
-                        if (precioActual <= 0) continue;
+                        double precioActual = item.has("extracted_price")
+                                ? item.get("extracted_price").getAsDouble()
+                                : 0.0;
+                        if (precioActual <= 0) {
+                            continue;
+                        }
 
                         double precioNormal = precioActual;
                         if (item.has("extracted_old_price") && !item.get("extracted_old_price").isJsonNull()) {
@@ -169,15 +192,29 @@ public class BuscadorService {
                             }
                         }
 
-                        String link = item.has("product_link") ? item.get("product_link").getAsString()
+                        String link = item.has("product_link")
+                                ? item.get("product_link").getAsString()
                                 : (item.has("link") ? item.get("link").getAsString() : "");
                         String thumbnail = item.has("thumbnail") ? item.get("thumbnail").getAsString() : "";
 
                         boolean enOferta = precioNormal > precioActual;
-                        int descuento = enOferta ? (int) Math.round(((precioNormal - precioActual) / precioNormal) * 100) : 0;
-                        String promo = enOferta ? "Descuento en tienda" : "Precio regular";
+                        int descuento = enOferta
+                                ? (int) Math.round(((precioNormal - precioActual) / precioNormal) * 100)
+                                : 0;
+                        String promo = enOferta
+                                ? "Descuento en tienda (-" + descuento + "%)"
+                                : "Precio regular";
 
-                        lista.add(new Producto(titulo, tiendaNormalizada, precioNormal, precioActual, enOferta, descuento, promo, link, thumbnail));
+                        lista.add(new Producto(
+                                titulo,
+                                tiendaNormalizada,
+                                precioNormal,
+                                precioActual,
+                                enOferta,
+                                promo,
+                                link,
+                                thumbnail
+                        ));
                     }
                 }
             }
@@ -188,7 +225,9 @@ public class BuscadorService {
     }
 
     private String normalizarTienda(String source) {
-        if (source == null) return null;
+        if (source == null) {
+            return null;
+        }
         String s = source.toLowerCase();
 
         if (s.contains("liverpool")) return "Liverpool";
